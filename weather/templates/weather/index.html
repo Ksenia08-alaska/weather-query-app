@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weather Milky Sky</title>
+    <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --accent: #ffb300;
+            --text: #4e342e;
+            --glass: rgba(255, 255, 255, 0.7);
+        }
+
+        body {
+            font-family: 'Quicksand', sans-serif;
+            background: linear-gradient(135deg, #b3e5fc 0%, #e1f5fe 100%);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: var(--text);
+            overflow: hidden;
+        }
+
+        .cloud-wrapper {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            filter: blur(100px);
+        }
+
+        .cloud {
+            position: absolute;
+            width: 600px;
+            height: 400px;
+            background: #ffffff;
+            border-radius: 50%;
+            animation: move 25s infinite alternate;
+            opacity: 0.8;
+        }
+
+        .cloud.two {
+            width: 500px;
+            height: 500px;
+            right: -5%;
+            top: 10%;
+            animation-delay: -7s;
+        }
+
+        @keyframes move {
+            from { transform: translate(-10%, -10%); }
+            to { transform: translate(15%, 15%); }
+        }
+
+        .glass-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 8px solid #ffffff; 
+            outline: 2px solid var(--accent); 
+            box-shadow: 0 20px 60px rgba(0,0,0,0.1);
+            padding: 50px;
+            border-radius: 50px;
+            text-align: center;
+            width: 100%;
+            max-width: 450px;
+            position: relative;
+            z-index: 1;
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-sizing: border-box;
+        }
+
+        .glass-card:hover { transform: scale(1.02); }
+
+        h1 { 
+            font-size: 34px; 
+            font-weight: 700; 
+            margin-bottom: 5px; 
+            color: var(--text);
+        }
+
+        .subtitle { font-size: 14px; opacity: 0.6; margin-bottom: 30px; }
+
+        input[type="text"] {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            background: white;
+            border-radius: 20px;
+            font-size: 16px;
+            outline: none;
+            box-sizing: border-box;
+        }
+
+        select {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 15px;
+            background: white;
+            margin-top: 10px;
+            cursor: pointer;
+        }
+
+        button {
+            width: 100%;
+            padding: 18px;
+            background: var(--accent);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 20px;
+            box-shadow: 0 10px 20px rgba(255, 179, 0, 0.3);
+        }
+
+        button:hover { background: #ffca28; }
+
+        .weather-info {
+            margin-top: 40px;
+            padding: 20px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.5);
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; } }
+
+        .temp { font-size: 64px; font-weight: 700; color: var(--accent); line-height: 1; }
+        .city { font-size: 24px; margin: 10px 0; }
+        .desc { text-transform: capitalize; opacity: 0.7; }
+        .cache-info { font-size: 12px; color: #1e88e5; margin-top: 10px; font-weight: 700; }
+
+        .history-btn {
+            margin-top: 30px;
+            display: inline-block;
+            text-decoration: none;
+            color: var(--text);
+            font-size: 14px;
+            opacity: 0.5;
+        }
+        .history-btn:hover { opacity: 1; color: var(--accent); }
+    </style>
+</head>
+<body>
+
+    <div class="cloud-wrapper">
+        <div class="cloud"></div>
+        <div class="cloud two"></div>
+    </div>
+
+    <div class="glass-card">
+        <h1>Weather Milky</h1>
+        <p class="subtitle">Узнай погоду в своем городе</p>
+
+        <form method="post">
+            {% csrf_token %}
+            <input type="text" name="city" placeholder="Название города..." required>
+            <select name="units">
+                <option value="metric">Celsius °C</option>
+                <option value="imperial">Fahrenheit °F</option>
+            </select>
+            <button type="submit">Получить прогноз</button>
+        </form>
+
+        {% if error %}
+            <p style="color: #d32f2f; margin-top: 20px;">{{ error }}</p>
+        {% endif %}
+
+        {% if weather %}
+            <div class="weather-info">
+                <div class="city">{{ weather.city_name }}</div>
+                <div class="temp">{{ weather.temperature|floatformat:0 }}°</div>
+                <div class="desc">{{ weather.description }}</div>
+                {% if weather.is_from_cache %}
+                    <div class="cache-info">⚡ served from cache</div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <a href="{% url 'history' %}" class="history-btn">История запросов →</a>
+    </div>
+
+</body>
+</html>
